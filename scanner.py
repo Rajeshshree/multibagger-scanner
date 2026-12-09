@@ -54,7 +54,7 @@ def build_report(df, new, dropped):
         pe = r.get("P/E", "-")
         roce = r.get("ROCE", "-")
         de = r.get("Debt / Eq", "-")
-        L.append(f"   Score {r['Score']} | CMP {cmp_} | PE {pe} | PEG {r['PEG']} | ROCE {roce}% | D/E {de}")
+        L.append(f"Score {r['Score']} | CMP {cmp_} | PE {pe} | PEG {r['PEG']} | ROCE {roce}% | D/E {de}")
     if new:
         L.append("")
         L.append("*NEW ENTRIES આજે*")
