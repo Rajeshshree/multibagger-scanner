@@ -43,25 +43,30 @@ peg = pe / gr
 v = 15 if peg < 0.8 else 10 if peg < 1.2 else 5 if peg < 2 else 0
 return round(g + q + b + v, 1), round(peg, 2)
 def build_report(df, new, dropped):
-today = dt.datetime.now().strftime("%d-%b-%Y")
-L = [f"*MULTIBAGGER SCANNER* | {today}",
-f"પાસ થયેલી કંપનીઓ: {len(df)}", ""]
-top = df.sort_values("Score", ascending=False).head(12)
-L.append("*TOP CANDIDATES*")
-for i, (_, r) in enumerate(top.iterrows(), 1):
-tag = " NEW" if r["Name"] in new else ""
-L.append(f"{i}. {r['Name']}{tag}")
-L.append(f"   Score {r['Score']} | CMP {r.get('CMP','-')} | PE {r.get('P/E','-')} 
-"
-Eq','-')}")
-if new:
-f"| PEG {r['PEG']} | ROCE {r.get('ROCE','-')}% | D/E {r.get('Debt / 
-L += ["", "*NEW ENTRIES આજે*", ", ".join(sorted(new))]
-if dropped:
-L += ["", "*બહાર નીકળી ગઈ*", ", ".join(sorted(dropped))]
-L += ["", "આ ફક્ત સ્ક્રીિનંગ આઉટપુટ છે, ખરીદીની સલાહ નથી.",
-"ખરીદતાં પહેલાં annual report અને concall વાંચો."]
-return "\n".join(L)
+    today = dt.datetime.now().strftime("%d-%b-%Y")
+    L = [f"*MULTIBAGGER SCANNER* | {today}", f"પાસ થયેલી કંપનીઓ: {len(df)}", ""]
+    top = df.sort_values("Score", ascending=False).head(12)
+    L.append("*TOP CANDIDATES*")
+    for i, (_, r) in enumerate(top.iterrows(), 1):
+        tag = " NEW" if r["Name"] in new else ""
+        L.append(f"{i}. {r['Name']}{tag}")
+        cmp_ = r.get("CMP", "-")
+        pe = r.get("P/E", "-")
+        roce = r.get("ROCE", "-")
+        de = r.get("Debt / Eq", "-")
+        L.append(f"   Score {r['Score']} | CMP {cmp_} | PE {pe} | PEG {r['PEG']} | ROCE {roce}% | D/E {de}")
+    if new:
+        L.append("")
+        L.append("*NEW ENTRIES આજે*")
+        L.append(", ".join(sorted(new)))
+    if dropped:
+        L.append("")
+        L.append("*બહાર નીકળી ગઈ*")
+        L.append(", ".join(sorted(dropped)))
+    L.append("")
+    L.append("આ ફક્ત સ્ક્રીનિંગ આઉટપુટ છે, ખરીદીની સલાહ નથી.")
+    L.append("ખરીદતાં પહેલાં annual report અને concall વાંચો.")
+    return "\n".join(L)
 def send_whatsapp(text):
 """WhatsApp 4096 અક્ષરની મયાદા — ટુકડા કરીને મોકલે છે."""
 chunks, cur = [], ""
