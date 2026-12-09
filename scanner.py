@@ -5,8 +5,8 @@ import datetime as dt
 import requests
 import pandas as pd
 
-SHEET_WEBHOOK_URL = os.environ["https://script.google.com/macros/s/AKfycbxNl4GSTENfT4dt2RznBSbI0zfY8gUEK4tWJ-lbb3pLp5S2dAp5wKPrTnBjwiYrEy05sA/exec"]
-SHEET_SECRET = os.environ["scanner-secret-151108"]
+SHEET_WEBHOOK_URL = os.environ["SHEET_WEBHOOK_URL"]
+SHEET_SECRET = os.environ["SHEET_SECRET"]
 
 HIST_FILE = "history.csv"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
