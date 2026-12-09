@@ -1,19 +1,37 @@
 name: Daily Multibagger Scan
 
 on:
-  schedule: [{cron: "0 13 * * 1-5"}]
+  schedule:
+    - cron: "0 13 * * 1-5"
   workflow_dispatch:
 
 permissions:
- contents: write
+  contents: write
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-    steps: [
-      {uses: "actions/checkout@v4"},
-      {uses: "actions/setup-python@v5", with: {python-version: "3.11"}},
-      {name: "Install dependencies", run: "pip install -r requirements.txt"},
-      {name: "Run scanner", run: "python scanner.py", env: {SCREEN_ID: "${{ secrets.SCREEN_ID }}", WA_PHONE: "${{ secrets.WA_PHONE }}", WA_APIKEY: "${{ secrets.WA_APIKEY }}"}},
-      {name: "Save history", run: "git config user.name scanner-bot && git config user.email bot@users.noreply.github.com && git add -A && (git commit -m scan-update || true) && (git push || true)"}
-      ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scanner
+        env:
+          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+          SHEET_SECRET: ${{ secrets.SHEET_SECRET }}
+        run: python scanner.py
+
+      - name: Save history
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add history.csv runs/ || true
+          git commit -m "scan $(date +%F)" || echo "no changes"
+          git push || true
