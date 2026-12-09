@@ -12,6 +12,10 @@ jobs:
   scan:
     runs-on: ubuntu-latest
 
+    env:
+      SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL || vars.SHEET_WEBHOOK_URL }}
+      SHEET_SECRET: ${{ secrets.SHEET_SECRET || vars.SHEET_SECRET }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -22,10 +26,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Check secrets
+        run: |
+          echo "SHEET_WEBHOOK_URL length: ${#SHEET_WEBHOOK_URL}"
+          echo "SHEET_SECRET length: ${#SHEET_SECRET}"
+
       - name: Run scanner
-        env:
-          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
-          SHEET_SECRET: ${{ secrets.SHEET_SECRET }}
         run: python scanner.py
 
       - name: Save history
